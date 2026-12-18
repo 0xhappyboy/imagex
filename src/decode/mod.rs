@@ -1,8 +1,46 @@
 //! Image decoding modules
+pub mod jpeg;
 pub mod png;
 pub mod ppm;
-use crate::{ImageFormat, ImageInfo, Imagex};
+pub mod webp;
+use crate::{ColorSpace, ImageFormat, ImageInfo, Imagex, PixelFormat};
 use std::path::Path;
+pub(crate) fn from_pixels_rgba(pixels: Vec<u8>, width: u32, height: u32, format: PixelFormat) -> Imagex {
+    let rgba = match format {
+        PixelFormat::Rgba8 => pixels,
+        PixelFormat::Rgb8 => {
+            let mut out = Vec::with_capacity((width as usize) * (height as usize) * 4);
+            for chunk in pixels.chunks_exact(3) {
+                out.push(chunk[0]);
+                out.push(chunk[1]);
+                out.push(chunk[2]);
+                out.push(255);
+            }
+            out
+        }
+        PixelFormat::Gray8 => {
+            let mut out = Vec::with_capacity((width as usize) * (height as usize) * 4);
+            for &l in &pixels {
+                out.push(l);
+                out.push(l);
+                out.push(l);
+                out.push(255);
+            }
+            out
+        }
+        PixelFormat::GrayAlpha8 => {
+            let mut out = Vec::with_capacity((width as usize) * (height as usize) * 4);
+            for chunk in pixels.chunks_exact(2) {
+                out.push(chunk[0]);
+                out.push(chunk[0]);
+                out.push(chunk[0]);
+                out.push(chunk[1]);
+            }
+            out
+        }
+    };
+    Imagex::from_raw(rgba, width, height)
+}
 impl Imagex {
     /// Read an image from file, auto-detecting format
     ///
@@ -19,6 +57,8 @@ impl Imagex {
         match format {
             ImageFormat::Png => Self::read_png(path),
             ImageFormat::Ppm => Self::read_ppm(path),
+            ImageFormat::Jpeg => Self::read_jpeg(path),
+            ImageFormat::WebP => Self::read_webp(path),
             _ => Err(std::io::Error::new(std::io::ErrorKind::InvalidData, format!("Unsupported image format: {}", path.display()))),
         }
     }

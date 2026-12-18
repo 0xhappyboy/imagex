@@ -1,6 +1,8 @@
 //! Image encoding modules
+pub mod jpeg;
 pub mod png;
 pub mod ppm;
+pub mod webp;
 use crate::{ImageFormat, Imagex};
 use std::path::Path;
 impl Imagex {
@@ -17,6 +19,8 @@ impl Imagex {
         match format {
             ImageFormat::Png => self.write_png(path),
             ImageFormat::Ppm => self.write_ppm(path),
+            ImageFormat::Jpeg => self.write_jpeg(path),
+            ImageFormat::WebP => self.write_webp(path),
             _ => Err(std::io::Error::new(std::io::ErrorKind::Unsupported, format!("Export format not yet supported: {:?}", format))),
         }
     }

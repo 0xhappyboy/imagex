@@ -318,6 +318,18 @@ impl Imagex {
         }
         new_img
     }
+    /// Converts to compact RGBA8 buffer, stripping stride padding
+    pub fn to_rgba8(&self) -> Vec<u8> {
+        let mut out = Vec::with_capacity((self.width * self.height * 4) as usize);
+        let pixel_stride = (self.width as usize) * 4;
+        let buffer_stride = self.stride as usize;
+        let raw = self.as_raw();
+        for y in 0..self.height as usize {
+            let start = y * buffer_stride;
+            out.extend_from_slice(&raw[start..start + pixel_stride]);
+        }
+        out
+    }
 }
 impl Default for Imagex {
     fn default() -> Self {

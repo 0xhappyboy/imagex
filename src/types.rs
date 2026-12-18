@@ -39,6 +39,11 @@ impl ImageFormat {
 pub enum ColorSpace {
     Rgb, Rgba, Grayscale, GrayscaleAlpha, Cmyk, Unknown,
 }
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[rustfmt::skip]
+pub enum PixelFormat {
+    Rgb8, Rgba8, Gray8, GrayAlpha8,
+}
 #[derive(Debug, Clone)]
 pub struct ImageInfo {
     pub width: u32,
