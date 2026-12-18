@@ -1,6 +1,4 @@
 //! Image encoding modules
-//!
-//! Each image format has its own module for better maintainability.
 pub mod png;
 pub mod ppm;
 use crate::{ImageFormat, Imagex};
@@ -19,10 +17,7 @@ impl Imagex {
         match format {
             ImageFormat::Png => self.write_png(path),
             ImageFormat::Ppm => self.write_ppm(path),
-            _ => Err(std::io::Error::new(
-                std::io::ErrorKind::Unsupported,
-                format!("Export format not yet supported: {:?}", format),
-            )),
+            _ => Err(std::io::Error::new(std::io::ErrorKind::Unsupported, format!("Export format not yet supported: {:?}", format))),
         }
     }
 }

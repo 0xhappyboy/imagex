@@ -1,16 +1,7 @@
 //! Pixel iterators for the image processing library.
-//!
-//! This module provides:
-//! - `PixelIter`: Immutable pixel iterator for Imagex
-//! - `PixelIterMut`: Mutable pixel iterator with proper lifetime handling
-//! - `PixelRefMut`: Mutable reference to a single pixel's channels
 use crate::{Rgb, Rgba};
 use std::marker::PhantomData;
 /// Immutable iterator over pixels in an Imagex
-///
-/// Iterates through all pixels in row-major order, returning each pixel
-/// as an `Rgba` value. This is the safe, zero-copy way to read all pixels
-/// from an image buffer.
 ///
 /// # Example
 /// ```
@@ -48,12 +39,7 @@ impl<'a> Iterator for PixelIter<'a> {
             return None;
         }
         // Read the pixel at the current position
-        let pixel = Rgba {
-            r: self.data[self.idx],
-            g: self.data[self.idx + 1],
-            b: self.data[self.idx + 2],
-            a: self.data[self.idx + 3],
-        };
+        let pixel = Rgba { r: self.data[self.idx], g: self.data[self.idx + 1], b: self.data[self.idx + 2], a: self.data[self.idx + 3] };
         // Advance to the next pixel
         self.x += 1;
         self.idx += 4;
@@ -78,14 +64,6 @@ impl<'a> ExactSizeIterator for PixelIter<'a> {
     }
 }
 /// Mutable iterator over pixels in an Imagex
-///
-/// Iterates through all pixels in row-major order, returning a `PixelRefMut`
-/// for each pixel. This allows in-place modification of pixel data without
-/// copying.
-///
-/// # Safety
-/// This iterator uses raw pointers internally for performance. The `PhantomData`
-/// ensures proper lifetime tracking so the borrow checker can validate safety.
 ///
 /// # Example
 /// ```
@@ -125,14 +103,7 @@ impl<'a> Iterator for PixelIterMut<'a> {
         // SAFETY: We're iterating within bounds.
         // The iterator ensures idx never exceeds the buffer size.
         // The lifetime is tracked via PhantomData.
-        let pixel = unsafe {
-            PixelRefMut {
-                r: &mut *self.ptr.add(self.idx),
-                g: &mut *self.ptr.add(self.idx + 1),
-                b: &mut *self.ptr.add(self.idx + 2),
-                a: &mut *self.ptr.add(self.idx + 3),
-            }
-        };
+        let pixel = unsafe { PixelRefMut { r: &mut *self.ptr.add(self.idx), g: &mut *self.ptr.add(self.idx + 1), b: &mut *self.ptr.add(self.idx + 2), a: &mut *self.ptr.add(self.idx + 3) } };
         // Advance to the next pixel
         self.x += 1;
         self.idx += 4;
@@ -157,9 +128,6 @@ impl<'a> ExactSizeIterator for PixelIterMut<'a> {
     }
 }
 /// Mutable reference to a single pixel's color channels
-///
-/// Provides direct mutable access to the R, G, B, A channels of a pixel.
-/// This is returned by `PixelIterMut` to allow in-place modification.
 ///
 /// # Example
 /// ```
@@ -203,20 +171,11 @@ impl<'a> PixelRefMut<'a> {
     /// Converts the mutable reference to an RGB pixel (ignores alpha)
     #[inline]
     pub fn to_rgb(&self) -> Rgb {
-        Rgb {
-            r: *self.r,
-            g: *self.g,
-            b: *self.b,
-        }
+        Rgb { r: *self.r, g: *self.g, b: *self.b }
     }
     /// Converts the mutable reference to an RGBA pixel
     #[inline]
     pub fn to_rgba(&self) -> Rgba {
-        Rgba {
-            r: *self.r,
-            g: *self.g,
-            b: *self.b,
-            a: *self.a,
-        }
+        Rgba { r: *self.r, g: *self.g, b: *self.b, a: *self.a }
     }
 }

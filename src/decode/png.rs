@@ -12,10 +12,7 @@ impl Imagex {
         let mut signature = [0u8; 8];
         reader.read_exact(&mut signature)?;
         if &signature != b"\x89PNG\r\n\x1A\n" {
-            return Err(std::io::Error::new(
-                std::io::ErrorKind::InvalidData,
-                "Invalid PNG signature",
-            ));
+            return Err(std::io::Error::new(std::io::ErrorKind::InvalidData, "Invalid PNG signature"));
         }
         let mut width = 0u32;
         let mut height = 0u32;
@@ -60,31 +57,16 @@ impl Imagex {
             reader.read_exact(&mut crc)?;
         }
         if compressed_data.is_empty() {
-            return Err(std::io::Error::new(
-                std::io::ErrorKind::InvalidData,
-                "PNG has no IDAT chunks",
-            ));
+            return Err(std::io::Error::new(std::io::ErrorKind::InvalidData, "PNG has no IDAT chunks"));
         }
         // Decompress zlib data using miniz_oxide
-        let decompressed = decompress_to_vec_zlib(&compressed_data).map_err(|e| {
-            std::io::Error::new(
-                std::io::ErrorKind::InvalidData,
-                format!("zlib decompression failed: {:?}", e),
-            )
-        })?;
+        let decompressed = decompress_to_vec_zlib(&compressed_data).map_err(|e| std::io::Error::new(std::io::ErrorKind::InvalidData, format!("zlib decompression failed: {:?}", e)))?;
         // PNG filter decoding
         let bytes_per_pixel = if has_alpha { 4 } else { 3 };
         let stride = (width as usize) * bytes_per_pixel;
         let expected_size = (height as usize) * (stride + 1); // +1 for filter byte per row
         if decompressed.len() < expected_size {
-            return Err(std::io::Error::new(
-                std::io::ErrorKind::InvalidData,
-                format!(
-                    "Decompressed data too small: got {}, expected {}",
-                    decompressed.len(),
-                    expected_size
-                ),
-            ));
+            return Err(std::io::Error::new(std::io::ErrorKind::InvalidData, format!("Decompressed data too small: got {}, expected {}", decompressed.len(), expected_size)));
         }
         // Apply PNG filters
         let mut raw_data = Vec::with_capacity((height as usize) * stride);
@@ -100,11 +82,7 @@ impl Imagex {
                 }
                 1 => {
                     for i in 0..stride {
-                        let left = if i >= bytes_per_pixel {
-                            decoded_row[i - bytes_per_pixel]
-                        } else {
-                            0
-                        };
+                        let left = if i >= bytes_per_pixel { decoded_row[i - bytes_per_pixel] } else { 0 };
                         decoded_row[i] = current_row[i].wrapping_add(left);
                     }
                 }
@@ -115,38 +93,22 @@ impl Imagex {
                 }
                 3 => {
                     for i in 0..stride {
-                        let left = if i >= bytes_per_pixel {
-                            decoded_row[i - bytes_per_pixel]
-                        } else {
-                            0
-                        };
+                        let left = if i >= bytes_per_pixel { decoded_row[i - bytes_per_pixel] } else { 0 };
                         let up = prev_row[i];
-                        decoded_row[i] =
-                            current_row[i].wrapping_add(((left as u16 + up as u16) / 2) as u8);
+                        decoded_row[i] = current_row[i].wrapping_add(((left as u16 + up as u16) / 2) as u8);
                     }
                 }
                 4 => {
                     for i in 0..stride {
-                        let left = if i >= bytes_per_pixel {
-                            decoded_row[i - bytes_per_pixel]
-                        } else {
-                            0
-                        };
+                        let left = if i >= bytes_per_pixel { decoded_row[i - bytes_per_pixel] } else { 0 };
                         let up = prev_row[i];
-                        let upper_left = if i >= bytes_per_pixel {
-                            prev_row[i - bytes_per_pixel]
-                        } else {
-                            0
-                        };
+                        let upper_left = if i >= bytes_per_pixel { prev_row[i - bytes_per_pixel] } else { 0 };
                         let paeth = Self::paeth_predictor(left, up, upper_left);
                         decoded_row[i] = current_row[i].wrapping_add(paeth);
                     }
                 }
                 _ => {
-                    return Err(std::io::Error::new(
-                        std::io::ErrorKind::Unsupported,
-                        format!("PNG filter type {} not supported", filter_byte),
-                    ));
+                    return Err(std::io::Error::new(std::io::ErrorKind::Unsupported, format!("PNG filter type {} not supported", filter_byte)));
                 }
             }
             raw_data.extend_from_slice(&decoded_row);
@@ -165,20 +127,8 @@ impl Imagex {
             }
             rgba
         };
-        let color_space = if has_alpha {
-            ColorSpace::Rgba
-        } else {
-            ColorSpace::Rgb
-        };
-        let info = ImageInfo {
-            width,
-            height,
-            format: ImageFormat::Png,
-            color_space,
-            bit_depth,
-            has_alpha,
-            compression: Some("DEFLATE".to_string()),
-        };
+        let color_space = if has_alpha { ColorSpace::Rgba } else { ColorSpace::Rgb };
+        let info = ImageInfo { width, height, format: ImageFormat::Png, color_space, bit_depth, has_alpha, compression: Some("DEFLATE".to_string()) };
         let mut img = Self::from_raw(pixel_data, width, height);
         img.info = Some(info);
         Ok(img)

@@ -1,24 +1,12 @@
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+#[rustfmt::skip]
 pub enum ImageFormat {
-    Unknown,
-    Png,
-    Jpeg,
-    WebP,
-    Bmp,
-    Gif,
-    Tiff,
-    Ico,
-    Avif,
-    Ppm,
+    Unknown, Png, Jpeg, WebP, Bmp, Gif, Tiff, Ico, Avif, Ppm,
 }
 impl ImageFormat {
     pub fn from_path(path: &str) -> Self {
         let path = std::path::Path::new(path);
-        match path
-            .extension()
-            .and_then(|e| e.to_str())
-            .map(|s| s.to_lowercase())
-        {
+        match path.extension().and_then(|e| e.to_str()).map(|s| s.to_lowercase()) {
             Some(ext) if ext == "png" => Self::Png,
             Some(ext) if ext == "jpg" || ext == "jpeg" => Self::Jpeg,
             Some(ext) if ext == "webp" => Self::WebP,
@@ -47,13 +35,9 @@ impl ImageFormat {
     }
 }
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[rustfmt::skip]
 pub enum ColorSpace {
-    Rgb,
-    Rgba,
-    Grayscale,
-    GrayscaleAlpha,
-    Cmyk,
-    Unknown,
+    Rgb, Rgba, Grayscale, GrayscaleAlpha, Cmyk, Unknown,
 }
 #[derive(Debug, Clone)]
 pub struct ImageInfo {
@@ -67,14 +51,6 @@ pub struct ImageInfo {
 }
 impl ImageInfo {
     pub fn new(width: u32, height: u32) -> Self {
-        Self {
-            width,
-            height,
-            format: ImageFormat::Unknown,
-            color_space: ColorSpace::Rgba,
-            bit_depth: 8,
-            has_alpha: true,
-            compression: None,
-        }
+        Self { width, height, format: ImageFormat::Unknown, color_space: ColorSpace::Rgba, bit_depth: 8, has_alpha: true, compression: None }
     }
 }

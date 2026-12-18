@@ -1,6 +1,4 @@
 //! Image decoding modules
-//!
-//! Each image format has its own module for better maintainability.
 pub mod png;
 pub mod ppm;
 use crate::{ImageFormat, ImageInfo, Imagex};
@@ -21,10 +19,7 @@ impl Imagex {
         match format {
             ImageFormat::Png => Self::read_png(path),
             ImageFormat::Ppm => Self::read_ppm(path),
-            _ => Err(std::io::Error::new(
-                std::io::ErrorKind::InvalidData,
-                format!("Unsupported image format: {}", path.display()),
-            )),
+            _ => Err(std::io::Error::new(std::io::ErrorKind::InvalidData, format!("Unsupported image format: {}", path.display()))),
         }
     }
     /// Get image metadata
