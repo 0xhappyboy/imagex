@@ -11,6 +11,7 @@
 //! ```
 pub mod decode;
 pub mod encode;
+pub mod filters;
 pub mod pixel;
 pub mod rgb;
 pub mod rgba;
@@ -18,6 +19,7 @@ pub mod simd;
 pub mod types;
 pub use decode::*;
 pub use encode::*;
+pub use filters::*;
 pub use pixel::*;
 pub use rgb::*;
 pub use rgba::*;
