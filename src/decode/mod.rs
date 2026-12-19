@@ -3,7 +3,7 @@ pub mod jpeg;
 pub mod png;
 pub mod ppm;
 pub mod webp;
-use crate::{ColorSpace, ImageFormat, ImageInfo, Imagex, PixelFormat};
+use crate::{ColorSpace, ImageFormat, ImageInfo, Imagex, ImagexError, ImagexResult, PixelFormat};
 use std::path::Path;
 pub(crate) fn from_pixels_rgba(pixels: Vec<u8>, width: u32, height: u32, format: PixelFormat) -> Imagex {
     let rgba = match format {
@@ -51,7 +51,7 @@ impl Imagex {
     /// let img = Imagex::read("photo.png").unwrap();
     /// println!("Image info: {:?}", img.info());
     /// ```
-    pub fn read<P: AsRef<Path>>(path: P) -> std::io::Result<Self> {
+    pub fn read<P: AsRef<Path>>(path: P) -> ImagexResult<Self> {
         let path = path.as_ref();
         let format = ImageFormat::from_path(path.to_str().unwrap_or(""));
         match format {
@@ -59,7 +59,7 @@ impl Imagex {
             ImageFormat::Ppm => Self::read_ppm(path),
             ImageFormat::Jpeg => Self::read_jpeg(path),
             ImageFormat::WebP => Self::read_webp(path),
-            _ => Err(std::io::Error::new(std::io::ErrorKind::InvalidData, format!("Unsupported image format: {}", path.display()))),
+            _ => Err(ImagexError::unsupported(format!("Unsupported image format: {}", path.display()))),
         }
     }
     /// Get image metadata

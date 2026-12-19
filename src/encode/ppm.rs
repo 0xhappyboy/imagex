@@ -1,10 +1,10 @@
-use crate::Imagex;
+use crate::{Imagex, ImagexResult};
 use std::fs::File;
 use std::io::Write;
 use std::path::Path;
 impl Imagex {
     /// Write image as PPM file (P6 format)
-    pub fn write_ppm<P: AsRef<Path>>(&self, path: P) -> std::io::Result<()> {
+    pub fn write_ppm<P: AsRef<Path>>(&self, path: P) -> ImagexResult<()> {
         let mut file = File::create(path)?;
         writeln!(file, "P6")?;
         writeln!(file, "{} {}", self.width, self.height)?;

@@ -3,7 +3,7 @@ mod tests {
     use std::path::Path;
     use std::time::Instant;
 
-use imagex::{ImageFormat, Imagex, Rgba};
+    use imagex::{ImageFormat, Imagex, Rgba};
     #[test]
     fn test_read_local_image() {
         let path = "C:\\Users\\admin\\Downloads\\f9d5452a-9273-40ef-a43e-08b1f0d418b5.png";

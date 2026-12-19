@@ -3,7 +3,7 @@ pub mod jpeg;
 pub mod png;
 pub mod ppm;
 pub mod webp;
-use crate::{ImageFormat, Imagex};
+use crate::{ImageFormat, Imagex, ImagexError, ImagexResult};
 use std::path::Path;
 impl Imagex {
     /// Write image to file in specified format
@@ -15,13 +15,13 @@ impl Imagex {
     /// let img = Imagex::new(1920, 1080);
     /// img.write("output.png", ImageFormat::Png).unwrap();
     /// ```
-    pub fn write<P: AsRef<Path>>(&self, path: P, format: ImageFormat) -> std::io::Result<()> {
+    pub fn write<P: AsRef<Path>>(&self, path: P, format: ImageFormat) -> ImagexResult<()> {
         match format {
             ImageFormat::Png => self.write_png(path),
             ImageFormat::Ppm => self.write_ppm(path),
             ImageFormat::Jpeg => self.write_jpeg(path),
             ImageFormat::WebP => self.write_webp(path),
-            _ => Err(std::io::Error::new(std::io::ErrorKind::Unsupported, format!("Export format not yet supported: {:?}", format))),
+            _ => Err(ImagexError::unsupported(format!("Export format not yet supported: {:?}", format))),
         }
     }
 }

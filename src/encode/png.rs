@@ -1,10 +1,10 @@
-use crate::Imagex;
+use crate::{Imagex, ImagexResult};
 use std::fs::File;
 use std::io::Write;
 use std::path::Path;
 impl Imagex {
     /// Write image as PNG file
-    pub fn write_png<P: AsRef<Path>>(&self, path: P) -> std::io::Result<()> {
+    pub fn write_png<P: AsRef<Path>>(&self, path: P) -> ImagexResult<()> {
         use miniz_oxide::deflate::compress_to_vec_zlib;
         let mut file = File::create(path)?;
         // PNG signature

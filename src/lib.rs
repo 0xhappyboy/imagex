@@ -22,30 +22,16 @@ pub use rgb::*;
 pub use rgba::*;
 use std::marker::PhantomData;
 pub use types::*;
-/// Optimized image buffer designed for video processing workflows
-///
-/// `Imagex` manages a flat RGBA pixel buffer in row-major order with
-/// configurable stride support. The structure is optimized for:
-/// - Zero-copy access to pixel data
-/// - Cache-friendly sequential processing
-/// - Parallel frame processing (rayon compatibility)
-/// - Direct GPU/texture upload (via raw pointer access)
+/// Optimized image buffer for video processing workflows.
 ///
 /// # Memory Layout
 /// ```
-/// width = 4, height = 3, stride = 4 (no padding)
+/// width = 4, height = 3, stride = 16 (aligned)
 ///
-/// Pixel order in data:
 /// [R,G,B,A] [R,G,B,A] [R,G,B,A] [R,G,B,A] = row 0
 /// [R,G,B,A] [R,G,B,A] [R,G,B,A] [R,G,B,A] = row 1
 /// [R,G,B,A] [R,G,B,A] [R,G,B,A] [R,G,B,A] = row 2
 /// ```
-///
-/// # Performance Notes
-/// - Use `pixel_mut()` for single pixel access
-/// - Use `row_mut()` for batch processing of rows
-/// - Use `as_raw_mut()` for SIMD/unsafe operations
-/// - The `stride` field allows alignment to 16/32 bytes for SIMD
 #[derive(Debug, Clone)]
 pub struct Imagex {
     /// Pixel data in RGBA order (4 bytes per pixel, row-major)
@@ -98,6 +84,9 @@ impl Imagex {
     /// * `data` - RGBA pixel data (must be at least `width * height * 4` bytes)
     /// * `width` - Image width in pixels
     /// * `height` - Image height in pixels
+    ///
+    /// # Panics
+    /// Panics if `data` is shorter than `width * height * 4` bytes
     ///
     /// # Returns
     /// * `Imagex` - Image buffer
@@ -178,7 +167,7 @@ impl Imagex {
     #[inline]
     pub unsafe fn get_pixel_unchecked(&self, x: u32, y: u32) -> Rgba {
         let idx = (y as usize) * (self.stride as usize) + (x as usize) * 4;
-        Rgba { r: *self.data.get_unchecked(idx), g: *self.data.get_unchecked(idx + 1), b: *self.data.get_unchecked(idx + 2), a: *self.data.get_unchecked(idx + 3) }
+        unsafe { Rgba { r: *self.data.get_unchecked(idx), g: *self.data.get_unchecked(idx + 1), b: *self.data.get_unchecked(idx + 2), a: *self.data.get_unchecked(idx + 3) } }
     }
     /// Sets a pixel at (x, y)
     ///
@@ -199,15 +188,16 @@ impl Imagex {
     #[inline]
     pub unsafe fn set_pixel_unchecked(&mut self, x: u32, y: u32, pixel: Rgba) {
         let idx = (y as usize) * (self.stride as usize) + (x as usize) * 4;
-        *self.data.get_unchecked_mut(idx) = pixel.r;
-        *self.data.get_unchecked_mut(idx + 1) = pixel.g;
-        *self.data.get_unchecked_mut(idx + 2) = pixel.b;
-        *self.data.get_unchecked_mut(idx + 3) = pixel.a;
+        unsafe {
+            *self.data.get_unchecked_mut(idx) = pixel.r;
+            *self.data.get_unchecked_mut(idx + 1) = pixel.g;
+            *self.data.get_unchecked_mut(idx + 2) = pixel.b;
+            *self.data.get_unchecked_mut(idx + 3) = pixel.a;
+        }
     }
     /// Gets a mutable reference to a pixel at (x, y)
     ///
-    /// This uses `split_at_mut` to safely obtain non-overlapping mutable references
-    /// to each color channel of the pixel.
+    /// Uses a raw pointer to obtain mutable references to each channel.
     ///
     /// # Panics
     /// Panics if `x >= width` or `y >= height`
@@ -287,6 +277,9 @@ impl Imagex {
         rgb
     }
     /// Creates a new image from a slice of RGB data
+    ///
+    /// # Panics
+    /// Panics if `rgb_data` is shorter than `width * height * 3` bytes
     pub fn from_rgb8(rgb_data: &[u8], width: u32, height: u32) -> Self {
         let mut img = Self::new(width, height);
         let mut idx = 0;

@@ -1,10 +1,10 @@
-use crate::{ColorSpace, ImageFormat, ImageInfo, Imagex};
+use crate::{ColorSpace, ImageFormat, ImageInfo, Imagex, ImagexError, ImagexResult};
 use std::fs::File;
 use std::io::{BufReader, Read};
 use std::path::Path;
 impl Imagex {
     /// Read a PNG image from file
-    pub fn read_png<P: AsRef<Path>>(path: P) -> std::io::Result<Self> {
+    pub fn read_png<P: AsRef<Path>>(path: P) -> ImagexResult<Self> {
         use miniz_oxide::inflate::decompress_to_vec_zlib;
         let file = File::open(path)?;
         let mut reader = BufReader::new(file);
@@ -12,7 +12,7 @@ impl Imagex {
         let mut signature = [0u8; 8];
         reader.read_exact(&mut signature)?;
         if &signature != b"\x89PNG\r\n\x1A\n" {
-            return Err(std::io::Error::new(std::io::ErrorKind::InvalidData, "Invalid PNG signature"));
+            return Err(ImagexError::invalid_data("Invalid PNG signature"));
         }
         let mut width = 0u32;
         let mut height = 0u32;
@@ -57,16 +57,16 @@ impl Imagex {
             reader.read_exact(&mut crc)?;
         }
         if compressed_data.is_empty() {
-            return Err(std::io::Error::new(std::io::ErrorKind::InvalidData, "PNG has no IDAT chunks"));
+            return Err(ImagexError::invalid_data("PNG has no IDAT chunks"));
         }
         // Decompress zlib data using miniz_oxide
-        let decompressed = decompress_to_vec_zlib(&compressed_data).map_err(|e| std::io::Error::new(std::io::ErrorKind::InvalidData, format!("zlib decompression failed: {:?}", e)))?;
+        let decompressed = decompress_to_vec_zlib(&compressed_data).map_err(|e| ImagexError::invalid_data(format!("zlib decompression failed: {:?}", e)))?;
         // PNG filter decoding
         let bytes_per_pixel = if has_alpha { 4 } else { 3 };
         let stride = (width as usize) * bytes_per_pixel;
         let expected_size = (height as usize) * (stride + 1); // +1 for filter byte per row
         if decompressed.len() < expected_size {
-            return Err(std::io::Error::new(std::io::ErrorKind::InvalidData, format!("Decompressed data too small: got {}, expected {}", decompressed.len(), expected_size)));
+            return Err(ImagexError::invalid_data(format!("Decompressed data too small: got {}, expected {}", decompressed.len(), expected_size)));
         }
         // Apply PNG filters
         let mut raw_data = Vec::with_capacity((height as usize) * stride);
@@ -108,7 +108,7 @@ impl Imagex {
                     }
                 }
                 _ => {
-                    return Err(std::io::Error::new(std::io::ErrorKind::Unsupported, format!("PNG filter type {} not supported", filter_byte)));
+                    return Err(ImagexError::unsupported(format!("PNG filter type {} not supported", filter_byte)));
                 }
             }
             raw_data.extend_from_slice(&decoded_row);
