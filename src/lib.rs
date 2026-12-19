@@ -14,6 +14,7 @@ pub mod encode;
 pub mod pixel;
 pub mod rgb;
 pub mod rgba;
+pub mod simd;
 pub mod types;
 pub use decode::*;
 pub use encode::*;
@@ -197,8 +198,6 @@ impl Imagex {
     }
     /// Gets a mutable reference to a pixel at (x, y)
     ///
-    /// Uses a raw pointer to obtain mutable references to each channel.
-    ///
     /// # Panics
     /// Panics if `x >= width` or `y >= height`
     #[inline]
@@ -322,6 +321,30 @@ impl Imagex {
             out.extend_from_slice(&raw[start..start + pixel_stride]);
         }
         out
+    }
+    /// Adjusts brightness by adding a delta to each channel
+    pub fn adjust_brightness(&mut self, delta: i16) {
+        crate::simd::adjust_brightness(&mut self.data, self.width, self.height, self.stride, delta);
+    }
+    /// Adjusts contrast by scaling around mid-gray
+    pub fn adjust_contrast(&mut self, factor: f32) {
+        crate::simd::adjust_contrast(&mut self.data, self.width, self.height, self.stride, factor);
+    }
+    /// Inverts all colors
+    pub fn invert(&mut self) {
+        crate::simd::invert(&mut self.data, self.width, self.height, self.stride);
+    }
+    /// Converts to grayscale using luminance weights
+    pub fn to_grayscale(&self) -> Self {
+        let mut out = Self::new(self.width, self.height);
+        crate::simd::to_grayscale(&self.data, &mut out.data, self.width, self.height, self.stride, out.stride);
+        out
+    }
+    /// Alpha blends with another image
+    pub fn alpha_blend(&mut self, other: &Imagex) {
+        let min_width = self.width.min(other.width);
+        let min_height = self.height.min(other.height);
+        crate::simd::alpha_blend(&mut self.data, &other.data, min_width, min_height, self.stride, other.stride);
     }
 }
 impl Default for Imagex {
