@@ -17,6 +17,7 @@ pub mod rgb;
 pub mod rgba;
 pub mod simd;
 pub mod types;
+pub mod utils;
 pub use decode::*;
 pub use encode::*;
 pub use filters::*;
@@ -25,6 +26,7 @@ pub use rgb::*;
 pub use rgba::*;
 use std::marker::PhantomData;
 pub use types::*;
+pub use utils::*;
 /// Optimized image buffer for video processing workflows.
 ///
 /// # Memory Layout
