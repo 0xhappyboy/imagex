@@ -21,16 +21,15 @@ pub fn apply_filter_cpu(img: &Imagex, params: &FilterParams) -> Imagex {
     if params.is_simple() {
         return apply_simple_filter(img, params);
     }
-    // General path: full pixel adjustment
+    // General path: full pixel adjustment with iterator
     let mut output = Imagex::new(img.width(), img.height());
     let width = img.width();
     let height = img.height();
-    for y in 0..height {
-        for x in 0..width {
-            let pixel = img.get_pixel(x, y);
-            let adjusted = adjust_pixel(pixel, params, x, y, width, height);
-            output.set_pixel(x, y, adjusted);
-        }
+    for (i, pixel) in img.pixels().enumerate() {
+        let x = (i % width as usize) as u32;
+        let y = (i / width as usize) as u32;
+        let adjusted = adjust_pixel(pixel, params, x, y, width, height);
+        output.set_pixel(x, y, adjusted);
     }
     output
 }
@@ -48,15 +47,19 @@ pub fn apply_filter_in_place_cpu(img: &mut Imagex, params: &FilterParams) {
         apply_simple_filter_in_place(img, params);
         return;
     }
-    // General path: full pixel adjustment
+    // General path: full pixel adjustment with iterator
     let width = img.width();
     let height = img.height();
-    for y in 0..height {
-        for x in 0..width {
-            let pixel = img.get_pixel(x, y);
-            let adjusted = adjust_pixel(pixel, params, x, y, width, height);
-            img.set_pixel(x, y, adjusted);
-        }
+    let mut adjusted = Vec::with_capacity((width * height) as usize);
+    for (i, pixel) in img.pixels().enumerate() {
+        let x = (i % width as usize) as u32;
+        let y = (i / width as usize) as u32;
+        adjusted.push(adjust_pixel(pixel, params, x, y, width, height));
+    }
+    for (i, pixel) in adjusted.into_iter().enumerate() {
+        let x = (i % width as usize) as u32;
+        let y = (i / width as usize) as u32;
+        img.set_pixel(x, y, pixel);
     }
 }
 /// Applies simple filters using SIMD when possible
