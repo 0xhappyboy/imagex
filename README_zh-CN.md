@@ -34,6 +34,51 @@ img.set_pixel(0, 0, Rgba::white_opaque());
 img.write("output.jpg", ImageFormat::Jpeg)?;
 ```
 
+### IO
+
+```rust
+// 从文件读取（自动识别格式）
+let img = Imagex::read_from_file_path("photo.png")?;
+// 按格式从文件读取
+let img = Imagex::read_png_from_file_path("photo.png")?;
+let img = Imagex::read_jpeg_from_file_path("photo.jpg")?;
+let img = Imagex::read_webp_from_file_path("photo.webp")?;
+let img = Imagex::read_ppm_from_file_path("photo.ppm")?;
+// 从内存读取（自动识别格式）
+let img = Imagex::read_from_memory(&bytes)?;
+// 按格式从内存读取
+let img = Imagex::read_png_from_memory(&bytes)?;
+let img = Imagex::read_jpeg_from_memory(&bytes)?;
+let img = Imagex::read_webp_from_memory(&bytes)?;
+// 从原始像素数据创建
+let img = Imagex::read_from_rgb8(&rgb_data, 1920, 1080);
+let img = Imagex::read_from_raw(rgba_data, 1920, 1080);
+// 写出到文件（指定格式）
+img.write("output.png", ImageFormat::Png)?;
+img.write("output.jpg", ImageFormat::Jpeg)?;
+img.write("output.webp", ImageFormat::WebP)?;
+img.write("output.ppm", ImageFormat::Ppm)?;
+// 按格式写出到文件
+img.write_png("output.png")?;
+img.write_jpeg("output.jpg")?;
+img.write_webp("output.webp")?;
+img.write_ppm("output.ppm")?;
+// 编码到内存 Vec
+let png_bytes = img.to_vec(ImageFormat::Png)?;
+let jpg_bytes = img.to_vec(ImageFormat::Jpeg)?;
+let webp_bytes = img.to_vec(ImageFormat::WebP)?;
+let ppm_bytes = img.to_vec(ImageFormat::Ppm)?;
+// 编码到任意 writer
+let mut buffer = Vec::new();
+img.to_png(&mut buffer)?;
+img.to_jpeg(&mut buffer)?;
+img.to_webp(&mut buffer)?;
+img.to_ppm(&mut buffer)?;
+// 导出原始像素数据
+let rgb = img.to_rgb8();
+let rgba = img.to_rgba8();
+```
+
 ## 性能特性
 
 ```rust
