@@ -1,14 +1,20 @@
 use crate::Rgb;
 /// RGBA color channel structure with 8-bit precision
 ///
-/// Represents a single pixel with Red, Green, Blue, and Alpha channels.
-/// Alpha channel controls transparency (255 = fully opaque, 0 = transparent).
-///
 /// # Memory Layout
 /// ```
 /// Rgba { r, g, b, a }
 /// ```
 /// Total size: 4 bytes
+///
+/// # Example
+/// ```
+/// use imagex::{Imagex, Rgba};
+///
+/// let mut img = Imagex::new(100, 100);
+/// img.set_pixel(0, 0, Rgba::new(255, 0, 0, 255));
+/// let pixel = img.get_pixel(0, 0);
+/// ```
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 #[repr(C)]
 pub struct Rgba {

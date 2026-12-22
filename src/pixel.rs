@@ -5,7 +5,7 @@ use std::marker::PhantomData;
 ///
 /// # Example
 /// ```
-/// use cvx::Imagex;
+/// use imagex::Imagex;
 ///
 /// let image = Imagex::new(1920, 1080);
 /// for pixel in image.pixels() {
@@ -38,7 +38,7 @@ impl<'a> Iterator for PixelIter<'a> {
         if self.y >= self.height {
             return None;
         }
-        // Read the pixel at the current position
+        // Read pixel via Rgba structure
         let pixel = Rgba { r: self.data[self.idx], g: self.data[self.idx + 1], b: self.data[self.idx + 2], a: self.data[self.idx + 3] };
         // Advance to the next pixel
         self.x += 1;
@@ -67,7 +67,7 @@ impl<'a> ExactSizeIterator for PixelIter<'a> {
 ///
 /// # Example
 /// ```
-/// use cvx::Imagex;
+/// use imagex::Imagex;
 ///
 /// let mut image = Imagex::new(1920, 1080);
 /// for mut pixel in image.pixels_mut() {

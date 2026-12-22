@@ -24,7 +24,7 @@ pub use filters::*;
 pub use pixel::*;
 pub use rgb::*;
 pub use rgba::*;
-use std::marker::PhantomData;
+use std::{marker::PhantomData, path::Path};
 pub use types::*;
 pub use utils::*;
 /// Optimized image buffer for video processing workflows.
@@ -106,6 +106,16 @@ impl Imagex {
             img.data[dst_start..dst_start + (width as usize) * 4].copy_from_slice(&data[src_start..src_end]);
         }
         img
+    }
+    /// Creates an image from a file path, auto-detecting format
+    ///
+    /// # Arguments
+    /// * `path` - Path to image file
+    ///
+    /// # Returns
+    /// * `ImagexResult<Imagex>` - Decoded image or error
+    pub fn from_file_path<P: AsRef<Path>>(path: P) -> ImagexResult<Self> {
+        Self::read(path)
     }
     /// Creates an image from a fill color
     ///

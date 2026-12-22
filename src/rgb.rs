@@ -1,13 +1,19 @@
 /// RGB color channel structure with 8-bit precision
 ///
-/// Represents a single pixel with Red, Green, Blue channels.
-/// Each channel is stored as u8 (0-255).
-///
 /// # Memory Layout
 /// ```
 /// RGB { r, g, b }
 /// ```
 /// Total size: 3 bytes
+///
+/// # Example
+/// ```
+/// use imagex::{Imagex, Rgb};
+///
+/// let img = Imagex::new(100, 100);
+/// let pixel = img.get_pixel(0, 0);
+/// let rgb: Rgb = pixel.to_rgb();
+/// ```
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 #[repr(C)]
 pub struct Rgb {
