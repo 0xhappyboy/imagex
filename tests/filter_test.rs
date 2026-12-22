@@ -24,7 +24,7 @@ mod tests {
             eprintln!("Skipping test: file not found -> {}", src);
             return;
         }
-        let img = Imagex::read(src).unwrap();
+        let img = Imagex::read_from_file_path(src).unwrap();
         println!("\nSource image: {}x{} ({} pixels)", img.width(), img.height(), img.pixel_count());
         let start = Instant::now();
         let filtered = img.apply_filter(&FilterPreset::Vintage.params());
@@ -41,7 +41,7 @@ mod tests {
             eprintln!("Skipping test: file not found -> {}", src);
             return;
         }
-        let img = Imagex::read(src).unwrap();
+        let img = Imagex::read_from_file_path(src).unwrap();
         println!("\nSource image: {}x{} ({} pixels)", img.width(), img.height(), img.pixel_count());
         let start = Instant::now();
         let filtered = img.apply_filter(&FilterPreset::BlackWhite.params());
@@ -58,7 +58,7 @@ mod tests {
             eprintln!("Skipping test: file not found -> {}", src);
             return;
         }
-        let img = Imagex::read(src).unwrap();
+        let img = Imagex::read_from_file_path(src).unwrap();
         println!("\nSource image: {}x{} ({} pixels)", img.width(), img.height(), img.pixel_count());
         let start = Instant::now();
         let filtered = img.apply_filter(&FilterPreset::Warm.params());
@@ -75,7 +75,7 @@ mod tests {
             eprintln!("Skipping test: file not found -> {}", src);
             return;
         }
-        let img = Imagex::read(src).unwrap();
+        let img = Imagex::read_from_file_path(src).unwrap();
         println!("\nSource image: {}x{} ({} pixels)", img.width(), img.height(), img.pixel_count());
         let start = Instant::now();
         let filtered = img.apply_filter(&FilterPreset::Cool.params());
@@ -92,7 +92,7 @@ mod tests {
             eprintln!("Skipping test: file not found -> {}", src);
             return;
         }
-        let img = Imagex::read(src).unwrap();
+        let img = Imagex::read_from_file_path(src).unwrap();
         println!("\nSource image: {}x{} ({} pixels)", img.width(), img.height(), img.pixel_count());
         let start = Instant::now();
         let filtered = img.apply_filter(&FilterPreset::Neon.params());
@@ -109,7 +109,7 @@ mod tests {
             eprintln!("Skipping test: file not found -> {}", src);
             return;
         }
-        let img = Imagex::read(src).unwrap();
+        let img = Imagex::read_from_file_path(src).unwrap();
         println!("\nSource image: {}x{} ({} pixels)", img.width(), img.height(), img.pixel_count());
         let start = Instant::now();
         let filtered = img.apply_filter(&FilterPreset::Sepia.params());
@@ -126,7 +126,7 @@ mod tests {
             eprintln!("Skipping test: file not found -> {}", src);
             return;
         }
-        let img = Imagex::read(src).unwrap();
+        let img = Imagex::read_from_file_path(src).unwrap();
         println!("\nSource image: {}x{} ({} pixels)", img.width(), img.height(), img.pixel_count());
         let start = Instant::now();
         let filtered = img.apply_filter(&FilterPreset::Grayscale.params());
@@ -143,7 +143,7 @@ mod tests {
             eprintln!("Skipping test: file not found -> {}", src);
             return;
         }
-        let img = Imagex::read(src).unwrap();
+        let img = Imagex::read_from_file_path(src).unwrap();
         println!("\nSource image: {}x{} ({} pixels)", img.width(), img.height(), img.pixel_count());
         let start = Instant::now();
         let filtered = img.apply_filter(&FilterPreset::Invert.params());
@@ -160,7 +160,7 @@ mod tests {
             eprintln!("Skipping test: file not found -> {}", src);
             return;
         }
-        let img = Imagex::read(src).unwrap();
+        let img = Imagex::read_from_file_path(src).unwrap();
         println!("\nSource image: {}x{} ({} pixels)", img.width(), img.height(), img.pixel_count());
         let start = Instant::now();
         let filtered = img.apply_filter(&FilterPreset::Nostalgic.params());
@@ -177,7 +177,7 @@ mod tests {
             eprintln!("Skipping test: file not found -> {}", src);
             return;
         }
-        let img = Imagex::read(src).unwrap();
+        let img = Imagex::read_from_file_path(src).unwrap();
         println!("\nSource image: {}x{} ({} pixels)", img.width(), img.height(), img.pixel_count());
         let start = Instant::now();
         let filtered = img.apply_filter(&FilterPreset::Thermal.params());
@@ -194,7 +194,7 @@ mod tests {
             eprintln!("Skipping test: file not found -> {}", src);
             return;
         }
-        let img = Imagex::read(src).unwrap();
+        let img = Imagex::read_from_file_path(src).unwrap();
         println!("\nSource image: {}x{} ({} pixels)", img.width(), img.height(), img.pixel_count());
         let params = FilterParams::new().contrast(0.5).saturation(0.3).vignette(0.6, 0.7);
         let start = Instant::now();
@@ -212,7 +212,7 @@ mod tests {
             eprintln!("Skipping test: file not found -> {}", src);
             return;
         }
-        let img = Imagex::read(src).unwrap();
+        let img = Imagex::read_from_file_path(src).unwrap();
         println!("\nSource image: {}x{} ({} pixels)", img.width(), img.height(), img.pixel_count());
         for preset in FilterPreset::all() {
             let start = Instant::now();
@@ -230,7 +230,7 @@ mod tests {
             eprintln!("Skipping test: file not found -> {}", src);
             return;
         }
-        let mut img = Imagex::read(src).unwrap();
+        let mut img = Imagex::read_from_file_path(src).unwrap();
         println!("\nSource image: {}x{} ({} pixels)", img.width(), img.height(), img.pixel_count());
         let start = Instant::now();
         img.apply_filter_in_place(&FilterPreset::Vintage.params());

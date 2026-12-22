@@ -1,9 +1,8 @@
 #[cfg(test)]
 mod tests {
+    use imagex::{ImageFormat, Imagex, Rgba};
     use std::path::Path;
     use std::time::Instant;
-
-    use imagex::{ImageFormat, Imagex, Rgba};
     #[test]
     fn test_read_local_image() {
         let path = "C:\\Users\\admin\\Downloads\\f9d5452a-9273-40ef-a43e-08b1f0d418b5.png";
@@ -11,7 +10,7 @@ mod tests {
             eprintln!("Skipping test: file not found -> {}", path);
             return;
         }
-        let img = Imagex::read(path).unwrap();
+        let img = Imagex::read_from_file_path(path).unwrap();
         println!("\nImage info: {}x{} ({} pixels)", img.width(), img.height(), img.pixel_count());
         let start = Instant::now();
         let mut count = 0;
@@ -67,7 +66,7 @@ mod tests {
             return;
         }
         let start_decode = Instant::now();
-        let mut img = Imagex::read(src_path).unwrap();
+        let mut img = Imagex::read_from_file_path(src_path).unwrap();
         let decode_duration = start_decode.elapsed();
         println!("\nSource image: {}x{} ({} pixels)", img.width(), img.height(), img.pixel_count());
         println!("Decode time: {:.2}ms", decode_duration.as_secs_f64() * 1000.0);
@@ -91,7 +90,7 @@ mod tests {
         println!("PNG exported: {}", png_path);
         println!("   PNG size: {} bytes", png_meta.len());
         let start_roundtrip = Instant::now();
-        let img_roundtrip = Imagex::read(&png_path).unwrap();
+        let img_roundtrip = Imagex::read_from_file_path(&png_path).unwrap();
         let roundtrip_duration = start_roundtrip.elapsed();
         println!("Round-trip decode time: {:.2}ms", roundtrip_duration.as_secs_f64() * 1000.0);
         assert_eq!(img.width(), img_roundtrip.width());

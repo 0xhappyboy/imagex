@@ -162,7 +162,7 @@ mod tests {
             eprintln!("Skipping test: file not found -> {}", src);
             return;
         }
-        let img = Imagex::read(src).unwrap();
+        let img = Imagex::read_from_file_path(src).unwrap();
         println!("\nSource image: {}x{} ({} pixels)", img.width(), img.height(), img.pixel_count());
         let start = Instant::now();
         let flipped = img.flip_horizontal();

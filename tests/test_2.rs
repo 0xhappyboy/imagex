@@ -10,7 +10,7 @@ mod tests {
             eprintln!("Skipping test: source file not found -> {}", src_png);
             return;
         }
-        let img = Imagex::read(src_png).unwrap();
+        let img = Imagex::read_from_file_path(src_png).unwrap();
         println!("\nSource image: {}x{} ({} pixels)", img.width(), img.height(), img.pixel_count());
         let out_dir = "C:\\Users\\admin\\Downloads\\output-img";
         std::fs::create_dir_all(out_dir).unwrap();
@@ -24,7 +24,7 @@ mod tests {
         println!("   JPEG size: {} bytes", jpeg_meta.len());
         println!("   JPEG encode: {:.2}ms", jpeg_encode.as_secs_f64() * 1000.0);
         let start = Instant::now();
-        let jpeg_rt = Imagex::read(&jpeg_path).unwrap();
+        let jpeg_rt = Imagex::read_from_file_path(&jpeg_path).unwrap();
         let jpeg_decode = start.elapsed();
         println!("   JPEG decode: {:.2}ms", jpeg_decode.as_secs_f64() * 1000.0);
         assert_eq!(jpeg_rt.width(), img.width());
@@ -49,7 +49,7 @@ mod tests {
         println!("   WebP size: {} bytes", webp_meta.len());
         println!("   WebP encode: {:.2}ms", webp_encode.as_secs_f64() * 1000.0);
         let start = Instant::now();
-        let webp_rt = Imagex::read(&webp_path).unwrap();
+        let webp_rt = Imagex::read_from_file_path(&webp_path).unwrap();
         let webp_decode = start.elapsed();
         println!("   WebP decode: {:.2}ms", webp_decode.as_secs_f64() * 1000.0);
         assert_eq!(webp_rt.width(), img.width());
@@ -80,7 +80,7 @@ mod tests {
         std::fs::create_dir_all(out_dir).unwrap();
         let path = format!("{}\\test2_alpha.jpg", out_dir);
         img.write(&path, ImageFormat::Jpeg).unwrap();
-        let back = Imagex::read(&path).unwrap();
+        let back = Imagex::read_from_file_path(&path).unwrap();
         assert!(!back.has_alpha());
         let p = back.get_pixel(32, 32);
         assert_eq!(p.a, 255, "JPEG output must be opaque");
@@ -95,7 +95,7 @@ mod tests {
         std::fs::create_dir_all(out_dir).unwrap();
         let path = format!("{}\\test2_alpha.webp", out_dir);
         img.write(&path, ImageFormat::WebP).unwrap();
-        let back = Imagex::read(&path).unwrap();
+        let back = Imagex::read_from_file_path(&path).unwrap();
         let p = back.get_pixel(32, 32);
         assert_eq!(p, Rgba::new(10, 20, 30, 128));
         println!("\nWebP alpha preservation verified: {:?}", p);

@@ -9,9 +9,8 @@
 //! assert_eq!(img.width(), 1920);
 //! assert_eq!(img.height(), 1080);
 //! ```
-pub mod decode;
-pub mod encode;
 pub mod filters;
+pub mod io;
 pub mod pixel;
 pub mod rgb;
 pub mod rgba;
@@ -19,9 +18,8 @@ pub mod simd;
 pub mod two_d;
 pub mod types;
 pub mod utils;
-pub use decode::*;
-pub use encode::*;
 pub use filters::*;
+pub use io::*;
 pub use pixel::*;
 pub use rgb::*;
 pub use rgba::*;
@@ -84,40 +82,6 @@ impl Imagex {
         let stride = ((bytes_per_row + align - 1) / align) * align;
         let size = (height as usize) * stride;
         Self { data: vec![0; size], width, height, stride: stride as u32, info: None }
-    }
-    /// Creates an image buffer from raw RGBA data
-    ///
-    /// # Arguments
-    /// * `data` - RGBA pixel data (must be at least `width * height * 4` bytes)
-    /// * `width` - Image width in pixels
-    /// * `height` - Image height in pixels
-    ///
-    /// # Panics
-    /// Panics if `data` is shorter than `width * height * 4` bytes
-    ///
-    /// # Returns
-    /// * `Imagex` - Image buffer
-    pub fn from_raw(data: Vec<u8>, width: u32, height: u32) -> Self {
-        let stride = Self::aligned_stride(width);
-        let mut img = Self::new(width, height);
-        // Copy data row by row (handles stride padding)
-        for y in 0..height {
-            let src_start = (y as usize) * (width as usize) * 4;
-            let dst_start = (y as usize) * (stride as usize);
-            let src_end = src_start + (width as usize) * 4;
-            img.data[dst_start..dst_start + (width as usize) * 4].copy_from_slice(&data[src_start..src_end]);
-        }
-        img
-    }
-    /// Creates an image from a file path, auto-detecting format
-    ///
-    /// # Arguments
-    /// * `path` - Path to image file
-    ///
-    /// # Returns
-    /// * `ImagexResult<Imagex>` - Decoded image or error
-    pub fn from_file_path<P: AsRef<Path>>(path: P) -> ImagexResult<Self> {
-        Self::read(path)
     }
     /// Creates an image from a fill color
     ///
@@ -277,67 +241,6 @@ impl Imagex {
     pub fn is_empty(&self) -> bool {
         self.width == 0 || self.height == 0
     }
-    /// Converts to RGB8 format (drops alpha channel)
-    pub fn to_rgb8(&self) -> Vec<u8> {
-        let mut rgb = Vec::with_capacity((self.width * self.height * 3) as usize);
-        for y in 0..self.height {
-            let row_start = (y as usize) * (self.stride as usize);
-            let row_end = row_start + (self.width as usize) * 4;
-            for i in (row_start..row_end).step_by(4) {
-                rgb.push(self.data[i]);
-                rgb.push(self.data[i + 1]);
-                rgb.push(self.data[i + 2]);
-            }
-        }
-        rgb
-    }
-    /// Creates a new image from a slice of RGB data
-    ///
-    /// # Panics
-    /// Panics if `rgb_data` is shorter than `width * height * 3` bytes
-    pub fn from_rgb8(rgb_data: &[u8], width: u32, height: u32) -> Self {
-        let mut img = Self::new(width, height);
-        let mut idx = 0;
-        for y in 0..height {
-            let row_start = (y as usize) * (img.stride as usize);
-            for x in 0..width {
-                let pixel_idx = row_start + (x as usize) * 4;
-                img.data[pixel_idx] = rgb_data[idx];
-                img.data[pixel_idx + 1] = rgb_data[idx + 1];
-                img.data[pixel_idx + 2] = rgb_data[idx + 2];
-                img.data[pixel_idx + 3] = 255;
-                idx += 3;
-            }
-        }
-        img
-    }
-    /// Resizes the image (nearest neighbor)
-    pub fn resize(&self, new_width: u32, new_height: u32) -> Self {
-        let mut new_img = Self::new(new_width, new_height);
-        let scale_x = self.width as f64 / new_width as f64;
-        let scale_y = self.height as f64 / new_height as f64;
-        for y in 0..new_height {
-            let src_y = (y as f64 * scale_y) as u32;
-            for x in 0..new_width {
-                let src_x = (x as f64 * scale_x) as u32;
-                let pixel = self.get_pixel(src_x, src_y);
-                new_img.set_pixel(x, y, pixel);
-            }
-        }
-        new_img
-    }
-    /// Converts to compact RGBA8 buffer, stripping stride padding
-    pub fn to_rgba8(&self) -> Vec<u8> {
-        let mut out = Vec::with_capacity((self.width * self.height * 4) as usize);
-        let pixel_stride = (self.width as usize) * 4;
-        let buffer_stride = self.stride as usize;
-        let raw = self.as_raw();
-        for y in 0..self.height as usize {
-            let start = y * buffer_stride;
-            out.extend_from_slice(&raw[start..start + pixel_stride]);
-        }
-        out
-    }
     /// Adjusts brightness by adding a delta to each channel
     pub fn adjust_brightness(&mut self, delta: i16) {
         crate::simd::adjust_brightness(&mut self.data, self.width, self.height, self.stride, delta);
@@ -361,6 +264,18 @@ impl Imagex {
         let min_width = self.width.min(other.width);
         let min_height = self.height.min(other.height);
         crate::simd::alpha_blend(&mut self.data, &other.data, min_width, min_height, self.stride, other.stride);
+    }
+    /// Get image metadata
+    pub fn info(&self) -> Option<&ImageInfo> {
+        self.info.as_ref()
+    }
+    /// Get image format
+    pub fn format(&self) -> Option<ImageFormat> {
+        self.info.as_ref().map(|info| info.format)
+    }
+    /// Check if image has alpha channel
+    pub fn has_alpha(&self) -> bool {
+        self.info.as_ref().map_or(false, |info| info.has_alpha)
     }
 }
 impl Default for Imagex {

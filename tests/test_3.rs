@@ -11,7 +11,7 @@ mod tests {
             return;
         }
         let start = Instant::now();
-        let img = Imagex::read(src_jpg).unwrap();
+        let img = Imagex::read_from_file_path(src_jpg).unwrap();
         let decode_time = start.elapsed();
         println!("\nSource JPEG: {}x{} ({} pixels)", img.width(), img.height(), img.pixel_count());
         println!("   Decode: {:.2}ms", decode_time.as_secs_f64() * 1000.0);
@@ -28,7 +28,7 @@ mod tests {
         println!("   Size: {} bytes", out_meta.len());
         println!("   Encode: {:.2}ms", encode_time.as_secs_f64() * 1000.0);
         let start = Instant::now();
-        let back = Imagex::read(&out_jpg).unwrap();
+        let back = Imagex::read_from_file_path(&out_jpg).unwrap();
         let re_decode_time = start.elapsed();
         println!("   Re-decode: {:.2}ms", re_decode_time.as_secs_f64() * 1000.0);
         assert_eq!(back.width(), img.width());
@@ -60,7 +60,7 @@ mod tests {
             eprintln!("Skipping test: source file not found -> {}", src_jpg);
             return;
         }
-        let img = Imagex::read(src_jpg).unwrap();
+        let img = Imagex::read_from_file_path(src_jpg).unwrap();
         assert!(img.width() > 0);
         assert!(img.height() > 0);
         assert_eq!(img.format(), Some(ImageFormat::Jpeg));
@@ -76,14 +76,14 @@ mod tests {
             eprintln!("Skipping test: source file not found -> {}", src_jpg);
             return;
         }
-        let img = Imagex::read(src_jpg).unwrap();
+        let img = Imagex::read_from_file_path(src_jpg).unwrap();
         let out_dir = "C:\\Users\\admin\\Downloads\\output-img\\test3";
         std::fs::create_dir_all(out_dir).unwrap();
         let out_jpg = format!("{}\\written_from_source.jpg", out_dir);
         img.write(&out_jpg, ImageFormat::Jpeg).unwrap();
         let meta = std::fs::metadata(&out_jpg).unwrap();
         assert!(meta.len() > 0, "exported JPEG must not be empty");
-        let back = Imagex::read(&out_jpg).unwrap();
+        let back = Imagex::read_from_file_path(&out_jpg).unwrap();
         assert_eq!(back.width(), img.width());
         assert_eq!(back.height(), img.height());
         println!("\nWrote source image to JPEG: {} ({} bytes, {}x{})", out_jpg, meta.len(), back.width(), back.height());
@@ -96,7 +96,7 @@ mod tests {
         std::fs::create_dir_all(out_dir).unwrap();
         let path = format!("{}\\alpha_drop.jpg", out_dir);
         img.write(&path, ImageFormat::Jpeg).unwrap();
-        let back = Imagex::read(&path).unwrap();
+        let back = Imagex::read_from_file_path(&path).unwrap();
         assert!(!back.has_alpha());
         let p = back.get_pixel(32, 32);
         assert_eq!(p.a, 255, "JPEG output must be opaque");

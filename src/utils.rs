@@ -54,6 +54,35 @@ pub fn parse_color_rgb(hex: &str) -> Rgb {
     let rgba = parse_color_rgba(hex);
     Rgb { r: rgba.r, g: rgba.g, b: rgba.b }
 }
+/// CRC32 calculation (for PNG chunk validation)
+pub(crate) fn crc32(data: &[u8]) -> u32 {
+    let mut crc = 0xFFFFFFFF;
+    for &b in data {
+        crc ^= b as u32;
+        for _ in 0..8 {
+            if crc & 1 != 0 {
+                crc = (crc >> 1) ^ 0xEDB88320;
+            } else {
+                crc >>= 1;
+            }
+        }
+    }
+    crc ^ 0xFFFFFFFF
+}
+/// Paeth predictor function for PNG filter type 4
+pub(crate) fn paeth_predictor(left: u8, up: u8, upper_left: u8) -> u8 {
+    let p = left as i16 + up as i16 - upper_left as i16;
+    let pa = (p - left as i16).abs();
+    let pb = (p - up as i16).abs();
+    let pc = (p - upper_left as i16).abs();
+    if pa <= pb && pa <= pc {
+        left
+    } else if pb <= pc {
+        up
+    } else {
+        upper_left
+    }
+}
 #[cfg(test)]
 mod tests {
     use super::*;
