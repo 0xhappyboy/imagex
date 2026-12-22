@@ -16,6 +16,7 @@ pub mod pixel;
 pub mod rgb;
 pub mod rgba;
 pub mod simd;
+pub mod two_d;
 pub mod types;
 pub mod utils;
 pub use decode::*;
@@ -25,6 +26,7 @@ pub use pixel::*;
 pub use rgb::*;
 pub use rgba::*;
 use std::{marker::PhantomData, path::Path};
+pub use two_d::*;
 pub use types::*;
 pub use utils::*;
 /// Optimized image buffer for video processing workflows.
