@@ -1,6 +1,22 @@
 use crate::{Imagex, Rgba};
 /// 2D operations for image manipulation.
 impl Imagex {
+    /// Overlays another image onto this image at the specified position with alpha blending.
+    pub fn overlay(&mut self, other: &Imagex, x: i64, y: i64) {
+        let self_width = self.width;
+        let self_height = self.height;
+        other.pixels().enumerate().for_each(|(i, src_pixel)| {
+            let px = (i % other.width as usize) as i64 + x;
+            let py = (i / other.width as usize) as i64 + y;
+            if px >= 0 && py >= 0 && (px as u32) < self_width && (py as u32) < self_height {
+                let dst_x = px as u32;
+                let dst_y = py as u32;
+                let dst_pixel = self.get_pixel(dst_x, dst_y);
+                let blended = src_pixel.composite(&dst_pixel);
+                self.set_pixel(dst_x, dst_y, blended);
+            }
+        });
+    }
     /// Resizes the image (nearest neighbor)
     pub fn resize(&self, new_width: u32, new_height: u32) -> Self {
         let mut new_img = Self::new(new_width, new_height);
@@ -175,22 +191,6 @@ impl Imagex {
             result.set_pixel(width - 1 - x, height - 1 - y, pixel);
         });
         result
-    }
-    /// Overlays another image onto this image at the specified position with alpha blending.
-    pub fn overlay(&mut self, other: &Imagex, x: i64, y: i64) {
-        let self_width = self.width;
-        let self_height = self.height;
-        other.pixels().enumerate().for_each(|(i, src_pixel)| {
-            let px = (i % other.width as usize) as i64 + x;
-            let py = (i / other.width as usize) as i64 + y;
-            if px >= 0 && py >= 0 && (px as u32) < self_width && (py as u32) < self_height {
-                let dst_x = px as u32;
-                let dst_y = py as u32;
-                let dst_pixel = self.get_pixel(dst_x, dst_y);
-                let blended = src_pixel.composite(&dst_pixel);
-                self.set_pixel(dst_x, dst_y, blended);
-            }
-        });
     }
     /// Applies opacity to the entire image.
     pub fn apply_opacity(&mut self, opacity: f64) {
